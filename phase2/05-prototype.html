@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>问知 · Askwise 咨询体验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172e2d;font:15px/1.65 system-ui,"PingFang SC",sans-serif;background:#edf1ed;display:flex;align-items:center;justify-content:center;min-height:100dvh;gap:7vw}aside{width:285px}aside strong{font:600 13px monospace;letter-spacing:2px;color:#176c59}aside h1{font-size:34px;line-height:1.35;margin:20px 0}aside p,small{color:#60736e}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:none;min-height:44px;padding:7px 10px;border-radius:13px;font-weight:550}button:hover{background:#e3efe8}button:disabled{opacity:.46;cursor:default}aside button{border:1px solid #cad7ce;margin:4px 2px;font-size:13px}main{position:relative;width:min(100vw,398px);height:min(880px,96dvh);border:6px solid #203b36;border-radius:40px;overflow:hidden;display:flex;flex-direction:column;background:#f8faf7;box-shadow:0 20px 55px #203b3620}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:5px}header{padding:10px 10px 6px;min-height:61px}header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{flex:none;color:#176c59}section{padding:8px 19px 20px;flex:1;overflow:auto;overflow-wrap:anywhere}.logo{display:inline-grid;place-items:center;background:#145949;color:#fff;border-radius:12px 12px 12px 3px;width:32px;height:32px;margin:0 6px 0 9px}.hero{padding:22px 0 14px;position:relative}.hero h2{font-size:29px;line-height:1.36;margin:9px 0;letter-spacing:-1px}.hero svg{width:95px;position:absolute;right:2px;top:27px}.tag,.link{color:#126451;font-size:13px}.card,.bubble,.box{background:white;border:1px solid #e2e9e4;border-radius:18px;padding:14px;margin:10px 0;width:100%;text-align:left;font-weight:400;overflow-wrap:anywhere}.card b{display:block;font-size:13px;color:#156a57;margin-bottom:3px}.card b:after{content:"↗";float:right}.bubble{white-space:pre-wrap;width:fit-content;max-width:96%;border-radius:4px 18px 18px}.mine{background:#daeee2;margin-left:auto;border-radius:18px 4px 18px 18px;border:none}.primary{background:#135f4e;color:white}.primary:hover{background:#094738}.danger{color:#b23c29}.box{margin:0;padding:9px 12px;box-shadow:0 3px 15px #18423208}.compose{padding:7px 15px calc(8px + env(safe-area-inset-bottom))}.compose small{font-size:11px;display:block;text-align:center;margin-top:5px}textarea,input{width:100%;border:none;outline:none;background:transparent;resize:none;display:block}textarea{max-height:118px}input{border:1px solid #ccc;padding:10px;border-radius:8px}.box:focus-within{border-color:#619580}nav{background:white;border-top:1px solid #e5eae5;padding:5px 35px calc(5px + env(safe-area-inset-bottom))}nav button{width:44%;color:#697b73}nav .active{background:#edf6ef;color:#115b48}.mask{position:absolute;inset:0;display:flex;align-items:end;background:#0f272759;z-index:3}.sheet{width:100%;max-height:89%;overflow:auto;background:white;padding:22px 21px calc(24px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0;overflow-wrap:anywhere}.sheet h3{margin:0 0 8px}.sheet button{width:100%;margin-top:5px}.toast{position:absolute;top:64px;left:10%;width:80%;text-align:center;padding:10px;background:#173f36;color:white;border-radius:12px;z-index:5}.warn{padding:10px;background:#fff3da;border-radius:10px;font-size:13px}.empty{text-align:center;padding:65px 5px}p{margin:8px 0 16px}.hist{min-width:0;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hist small{display:block}hr{border:none;border-top:1px solid #dce4dd;margin:24px 0}
+@media(max-width:760px){aside{display:none}main{height:100dvh;width:100%;border:0;border-radius:0}.hero{padding-top:12px}}@media(max-width:360px){.hero svg{width:62px}.hero h2{font-size:25px}section{padding-inline:14px}}
+</style>
+<aside><strong>ASKWISE / 01</strong><h1>从一个问题，<br>走到下一步。</h1><p>小程序交互原型 · 本地模拟</p><p>选择一个示例，发送后模拟微信登录。试着补充条件、查看资料，再从历史中继续咨询。</p><hr><b>演示状态</b><p>切换状态后发送一条新消息。</p><div id="modes"></div><p>不接入微信、模型或数据库。刷新即清空，资料仅用于展示交互。</p><button onclick="location.reload()">重新体验</button></aside>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const examples=[['高考志愿','本地读计算机，还是去外地读电气？'],['考研选择','拿到了工作机会，还要脱产考研吗？'],['职业规划','做了三年前端，想转产品，要裸辞吗？']]
+let page='home',from='home',back='home',logged=false,historyList=[],current=null,pending=null,mode=0,serial=0,timer,offset=20,restoreLogin=false
+const drafts={},key=()=>page==='chat'?current.id:'home',draft=()=>drafts[key()]||'',btn=(t,a,c='')=>'<button class="'+c+'" onclick="'+a+'">'+t+'</button>'
+function modes(){ $('#modes').innerHTML=['正常','生成超时','服务暂停','无资料'].map((x,i)=>btn(x,'setMode('+i+')',mode===i?'primary':'')).join('') }
+function setMode(i){mode=i;modes();render()}
+function toast(t){let el=document.createElement('div');el.className='toast';el.textContent=t;app.append(el);setTimeout(()=>el.remove(),1900)}
+function closeSheet(){ $('.mask')?.remove() }
+function sheet(title,html){closeSheet();app.insertAdjacentHTML('beforeend','<div class="mask"><div class="sheet" role="dialog"><h3>'+title+'</h3>'+html+btn('取消','closeSheet()')+'</div></div>')}
+function go(p){page=p;render()}
+function bar(){return '<nav>'+btn('问知',"go('home')",page==='home'?'active':'')+btn('我的',"go('me')",page==='me'?'active':'')+'</nav>'}
+function topbar(t,a,r=''){return '<header>'+btn('‹ 返回',a)+'<b>'+esc(t)+'</b>'+(r||'<span style="width:60px"></span>')+'</header>'}
+function compose(){if(mode===2)return '<div class="compose"><div class="warn">咨询暂时不可用，仍可查看历史记录。</div></div>'
+if(page==='chat'&&current.lock)return '<div class="compose">'+btn('复制问题到新对话','retry()','primary')+'</div>'
+if(pending)return '<div class="compose row">正在分析…'+(page==='chat'&&pending===current?btn('停止','stopTurn()','danger'):btn('查看进度','openChat(pending.id)','primary'))+'</div>'
+return '<div class="compose"><div class="box"><textarea rows="2" placeholder="说说你的选择和顾虑" oninput="edit()">'+esc(draft())+'</textarea><footer><small id="count"></small><button class="primary" id="send" onclick="send()">发送 ↑</button></footer></div><small>AI 生成 · 请核对官方信息，避免输入敏感信息</small></div>'}
+function edit(){let e=$('textarea');if(!e)return;drafts[key()]=e.value;let n=[...e.value.trim()].length;$('#count').textContent=n+'/1000'+(n>1000?' 请缩短问题':'');$('#send').disabled=!n||n>1000;e.style.height='auto';e.style.height=Math.min(e.scrollHeight,118)+'px'}
+function pick(i,force=false){if(!force&&draft().trim())return sheet('替换当前草稿？',btn('替换','pick('+i+',true)','primary'));drafts.home=examples[i][1];render();$('textarea')?.focus()}
+function render(){let s='',body=''
+if(page==='home'){s='<header><b><span class="logo">问</span>问知 · Askwise</b>'+btn('历史记录','hist()')+'</header>'
+body='<div class="hero"><span class="tag">AI 升学与职业顾问</span><h2>你正在做<br>什么选择？</h2><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#dfefe4"/><circle cx="50" cy="50" r="37" fill="none" stroke="#7bad94" stroke-dasharray="1 5"/><path d="M23 80L43 40L77 20L57 60Z" fill="#176855"/><path d="M23 80L43 40L57 60Z" fill="#f5b864"/><circle cx="50" cy="50" r="5" fill="white"/></svg><small>说出两个选项，和最让你犹豫的一点。</small></div>'+examples.map(([k,v],i)=>btn('<b>'+k+'</b>'+v,'pick('+i+')','card')).join('')
+}else if(page==='me'){s='<header><b style="margin-left:12px">我的</b></header>';body='<h2>'+(logged?'微信用户 · 演示':'尚未登录')+'</h2><p>本地体验，刷新后记录清空。</p>'+btn('历史记录　›','hist()','card')+btn('数据说明　›','privacy()','card')+(logged?btn('注销账号','cancelUser()','danger'):btn('微信登录','login(0)','primary'))
+}else if(page==='privacy'){s=topbar('数据说明','returnInfo()');body='<h3>你提供的内容</h3><p>正式服务拟使用微信身份区分个人记录，将必要的问题与上下文交给 AI 服务生成回答。请勿提交身份证号、联系方式或他人的隐私。</p><h3>保存与删除</h3><p>拟按会话最后活动时间保留 30 天。删除后记录立即隐藏，后台另行清理。你也可以从「我的」注销账号。</p><h3>关于回答</h3><p>建议可能出错，涉及招生和就业条件请核对原始材料。</p><small>本页为设计说明。演示内容仅在当前页面内存中处理。</small>'
+}else if(page==='history'){s=topbar('历史记录','go(from)');body=historyList.slice(0,offset).map(x=>'<div class="row card">'+btn(esc(x.title)+'<small>'+x.time+' · '+(x===pending?'分析中':x.lock?'只读':'可继续')+'</small>','openChat('+x.id+')','hist')+btn('•••','menu('+x.id+')')+'</div>').join('')||'<div class="empty"><h3>还没有咨询记录</h3>'+btn('去提问',"go('home')",'primary')+'</div>';if(historyList.length>offset)body+=btn('加载更多','offset+=20;render()')
+}else{s=topbar(current.title,"go(back)",btn('新对话','fresh()'));body=current.items.map((m,i)=>'<div class="bubble mine">'+esc(m.q)+'</div><small>问知 · AI</small><div class="bubble">'+esc(m.a||'正在分析…')+'</div>'+(m.a&&!m.error?btn('复制回答','copyText(current.items['+i+'].a)','link')+(m.source?btn('参考资料 (1)','source()','link'):'')+(m.ask&&i===current.items.length-1&&!pending&&!current.lock&&mode!==2?btn('直接分析','direct()','link'):''):'')).join('')}
+app.innerHTML=s+'<section>'+body+'</section>'+(['chat','home'].includes(page)?compose():'')+(['home','me'].includes(page)?bar():'');edit();if(page==='chat')$('section').scrollTop=$('section').scrollHeight}
+let intent=0,infoFrom
+function login(i){intent=i;sheet('登录问知','<p>登录后可保存并继续咨询。此处模拟授权，不获取微信信息。</p>'+btn('阅读数据说明','privacy(true)','link')+btn('微信登录（模拟）','accept()','primary'))}
+function accept(){logged=true;closeSheet();if(intent===1)send();else if(intent===2)hist();else render()}
+function privacy(l=false){restoreLogin=l;infoFrom=page;go('privacy')}
+function returnInfo(){go(infoFrom);if(restoreLogin)login(intent)}
+function hist(){if(!logged)return login(2);from=page;offset=20;go('history')}
+function openChat(id){if(page!=='chat')back=page;current=historyList.find(x=>x.id===id);go('chat')}
+function fresh(){if(draft().trim())return sheet('放弃当前草稿？',btn('放弃并新建','drafts[key()]="";go("home")'.replaceAll('"','&quot;'),'primary'));go('home')}
+function retry(){drafts.home=current.items.at(-1).q;go('home')}
+function direct(){drafts[key()]='直接分析';send()}
+function send(){const q=draft().trim();if(!q||[...q].length>1000||pending||mode===2)return;if(!logged)return login(1);drafts[key()]=''
+if(page!=='chat'){back='home';current={id:++serial,title:'升学与职业咨询 '+new Date().toTimeString().slice(0,5),items:[]}}
+const c=current,m={q};c.items.push(m);c.time=new Date().toLocaleString();historyList=[c,...historyList.filter(x=>x!==c)];pending=c;go('chat');let scenario=mode
+timer=setTimeout(()=>{if(scenario===1)return stopTurn(true)
+let first=c.items[0].q, directAsk=/直接|不想说|别问/.test(q)
+if(/^(你好|您好|hi)[！!。]?$/i.test(q))m.a='你好！你可以告诉我最近在选什么，例如要不要边工作边考研。'
+else if(!directAsk&&c.items.length===1&&examples.some(x=>q===x[1])){m.ask=true;m.a=/电气/.test(q)?'为了比较日常学习和就业方向，你更喜欢写程序，还是动手做设备实验？':/考研/.test(q)?'目标岗位的学历要求会改变建议。你更想做哪类工作？':'转岗期间的生活成本会影响选择。你有多少个月的生活费缓冲？'}
+else{m.a=/电气|计算机/.test(first)?'如果更喜欢编程、又希望控制成本，倾向本地计算机。\n\n如果你更想做电力设备调试，且能承担异地开支，电气值得优先考虑。\n\n下一步 · 对照两校培养方案，圈出愿意长期学习的三门课。':/考研|读研/.test(first)?'若目标岗位接受本科，优先保留工作机会，同时验证读研的必要性。\n\n如果目标研究岗明确要求硕士，可以重新比较备考成本与收益。\n\n下一步 · 收集三份目标岗位说明，核对学历要求。':/转产品|前端/.test(first)?'倾向先在职试转。现有开发经验能帮助判断实现成本，裸辞会缩短试错时间。\n\n如果已有确定的转岗机会，判断会改变。\n\n下一步 · 本周访谈两名使用者，写一页需求，请产品同事评审。':'这是本地交互演示，无法核实具体事实。请选择首页场景体验示例建议。';m.source=scenario!==3&&examples.some(x=>x[1]===first);if(scenario===3)m.a+='\n\n暂无可核验资料，请核对原始信息。'}
+pending=null;refresh(c)},1800)}
+function refresh(c){if($('.mask')){setTimeout(()=>refresh(c),450);return}if(page==='chat'&&current===c||page==='home'||page==='history')render()}
+function stopTurn(timeout=false){if(!pending)return;clearTimeout(timer);let c=pending,m=c.items.at(-1);m.error=c.lock=true;m.a=(timeout?'生成超时':'已停止')+'，请在新对话中重试。';pending=null;refresh(c)}
+function source(){sheet('参考资料 · 演示','<p>《如何比较两个选择》</p><small>问知原型示例 · 2026-12-16</small><p>列出两个选择的门槛、成本及改变判断的条件。</p><p>示例地址 https://example.org/ ，仅供交互演示，非真实引文。</p>'+btn('复制示例链接',"copyText('https://example.org/')",'primary'))}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('已复制')}catch{sheet('请长按复制','<p>'+esc(t)+'</p>')}}
+let chosen
+function menu(id){chosen=historyList.find(x=>x.id===id);sheet(esc(chosen.title),btn('重命名','renameBox()')+btn('删除记录','removeBox()','danger'))}
+function renameBox(){sheet('重命名','<input id="title" maxlength="30" value="'+esc(chosen.title)+'">'+btn('保存','saveName()','primary'))}
+function saveName(){let t=$('#title').value.trim();if(!t)return toast('请输入标题');chosen.title=t;render()}
+function removeBox(){if(chosen===pending)return toast('请先停止生成');sheet('删除后无法恢复',btn('确认删除','removeItem()','danger'))}
+function removeItem(){historyList=historyList.filter(x=>x!==chosen);delete drafts[chosen.id];render()}
+function cancelUser(){sheet('注销账号？','<p>将退出登录并清空本次演示的全部记录。</p>'+btn('继续注销','lastCheck()','danger'))}
+function lastCheck(){sheet('确认清空所有记录？',btn('确认注销','location.reload()','danger'))}
+modes();render()
+</script></html>
