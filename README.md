@@ -1,5 +1,6 @@
 # 问知·Askwise
 
+- [V1.1 产品设计方案](iterations/v1.1/README.md) · AI 咨询体验与产品基础能力打磨
 - [产品及技术文档](产品与技术文档.md)
 - [Askwise 工程](../workspace/askwise/README.md) 基于 DevPlatform v1.0.0，包含运营后台、业务后端、公共包、部署配置、脚本和测试。[微信小程序](../workspace/askwise/apps/app/askwise-app/) 使用 uni-app Vue 3。
 - [Dify 官方项目](../workspace/dify/) 独立维护。[问知对话服务](../workspace/askwise/docs/modules/askwise/README.md)已实现 Dify 适配，真实应用待联调。
