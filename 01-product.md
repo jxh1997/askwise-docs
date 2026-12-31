@@ -1,5 +1,7 @@
 # 问知·Askwise 产品需求 V1.2
 
+> 2026-12-28 更新　[顾问独立运行产品规范](../workspace/askwise/docs/product/askwise.md)已生效。以下首期方案保留为阶段记录，单顾问、共享工作流和具体追问规则不作为平台通用限制。
+
 2026-12-16 · 微信小程序内测版 · 产品评审稿 · 第二阶段第 06 项
 
 [定位](phase2/01-positioning.md) · [交付范围](phase2/02-scope.md) · [业务流程](phase2/03-flows.md) · [页面结构](phase2/04-pages.md) · [交互原型](phase2/05-prototype.html)

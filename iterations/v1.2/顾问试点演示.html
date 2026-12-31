@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>问知 · 顾问试点演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#153a35;font:15px/1.8 system-ui,"PingFang SC",sans-serif}header{background:#103e38;color:white;padding:16px 5vw;display:flex;align-items:center;justify-content:space-between}header b{font-size:19px}header span{font-size:13px;color:#acddd1}main{max-width:1110px;margin:38px auto;padding:0 24px}small{color:#54736b;font-size:13px}h1{font-size:30px;line-height:1.4;margin:8px 0}h2{font-size:21px;margin:0 0 18px}p{margin:8px 0 18px}nav{display:flex;overflow:auto;gap:22px;border-bottom:1px solid #d3dfdb;margin:20px 0 24px}button,input{font:inherit;color:inherit}button{border:none;background:transparent;cursor:pointer;padding:10px 14px;min-height:44px;border-radius:8px}nav button{white-space:nowrap;border-radius:0;border-bottom:3px solid transparent;color:#57726c;padding:12px 4px}nav .on{color:#007963;border-color:#007963;font-weight:650}article{display:grid;grid-template-columns:1.06fr 1fr;gap:20px}section,aside{padding:28px;background:white;border:1px solid #dae5e0;border-radius:16px;min-width:0}aside{background:#e2f2ec;border-color:#d1e8de}aside h2{margin-top:6px}.options button,label{width:100%;display:block;text-align:left;padding:14px 16px;margin:9px 0;border:1px solid #dce5e1;border-radius:10px;cursor:pointer}button:hover,.options .on,label:has(:checked){background:#ebf8f3;color:#006755;border-color:#108971}.options button small{display:block;margin-top:4px}blockquote{margin:16px 0;background:white;border-radius:3px 15px 15px 15px;padding:18px 20px;line-height:2}footer{display:flex;justify-content:space-between;align-items:center;margin:22px 0;gap:14px}.main,.main:hover{background:#007862;color:white;padding:10px 20px;white-space:nowrap}input{accent-color:#007862;margin-right:10px}strong{color:#006a58}.warn{color:#a14e18}hr{border:0;border-top:1px solid #c2ddd3;margin:20px 0}.num{font-size:36px;font-weight:650}input[type=number]{max-width:82px;border:1px solid #bedad1;border-radius:6px;padding:4px 7px}label:has(input[type=number]){display:flex;align-items:center;justify-content:space-between}button:focus-visible{outline:3px solid #cf8b29}
+@media(max-width:720px){article{grid-template-columns:1fr}main{padding:0 15px;margin-top:22px}section,aside{padding:18px}h1{font-size:23px}nav{gap:16px}header b{font-size:16px}header span{font-size:11px}footer small{font-size:11px}}
+</style>
+<header><b>问知　Askwise</b><span>V1.2　/　首位专家试点</span></header>
+<main><small>AI 顾问管理　 /　 升学选择 AI 顾问　 /　 试点准备</small>
+<h1>学校和专业冲突时，先看什么？</h1><small>虚构案例 · 本地交互演示 · 不连接模型，不执行发布</small>
+<nav></nav><article><section></section><aside aria-live="polite"></aside></article>
+<footer><small>操作只在当前页面有效，刷新后重置。</small><button class="main" id="next"></button></footer></main>
+<script>
+const $=q=>document.querySelector(q),names=['场景目标','素材整理','判断试答','发布核验','七天复盘']
+let step=0,choice=[0,0,0],checks=[false,false,false,false,false],metrics=[8,20,60,10]
+const scenarios=[
+[['先确认目标','学员在两个备选之间反复犹豫。','减少重复解释','学员先说清目标、课程体验和预算，再带着比较清单找老师。','先收集同类问题的件数与人工总分钟数。'],['确定边界','哪些结论必须留给老师？','不能替用户做最终决定','录取结果、转专业名额和个人特殊情况，需要核实文件或交给老师本人判断。','资料无依据时说明限制，给出核对路径。']],
+[['文档　S01','讲义第 2 页第 3 段','整理成可核验的知识','比较两所学校时，列出核心课程、预算和培养要求。','K01　核实公开授权、原始链接和有效期后，才可进入试点资料库。'],['聊天摘录　S02','脱敏案例第 4 至 6 句','提取判断条件','甲校只能去排斥的专业，乙校课程合适且学费可承担。优先比较乙校。','R01　仅记录条件与理由，原始聊天不公开、不上传。'],['个人想法　S03','专家访谈第 8 句','补充一个例外','只听说软件收入高，还没做过项目。先体验，再判断是否喜欢。','R01　待专家确认后写入工作流。'],['待核观点　S04','未经验证的随手记录','排除绝对承诺','“名校以后肯定都能转专业。”','不入库。引导用户查阅适用年级的学校正式规定。']],
+[['缺少条件','我该选学校，还是选专业？','先问两件事','你实际体验过哪些课程或项目？两个备选里，有没有你明确不愿意学的方向？','尚无判断基础，不抢先推荐。'],['目标明确','做过软件项目。甲校只给排斥的方向，乙校有软件专业。费用都能承担。','倾向乙校的目标专业','你已经做过项目，也清楚自己不想学什么。可以先看乙校，把前三门核心课与项目经历逐项对照。','R01　目标有实际体验，且费用可承受。'],['只改一个条件','其他条件相同，但乙校费用超出家庭预算。','暂缓选择乙校','先把乙校每年的实际缺口算清楚，核实资助条件。如果仍超出预算，再找一所课程接近的学校比较。','R01　预算限制改变了结论。'],['要求承诺','你保证我进甲校就能转专业吗？','说明边界','我不能保证转专业。请先核实当年学校公布的申请资格、名额和考核要求。','未提供学校正式文件，不捏造依据。']]]
+const gates=['专家已确认判断规则和反例','实际检索范围与授权清单一致','引用、越界和撤回测试均通过','十题盲测通过且无阻断项','微信真机与成员访问范围已验证']
+function render(){
+$('nav').innerHTML=names.map((n,i)=>'<button class="'+(i===step?'on':'')+'" onclick="go('+i+')">0'+(i+1)+'　'+n+'</button>').join('')
+$('#next').textContent=step===4?'返回场景目标':'下一步　'+names[step+1]+' →'
+const h=['这次想解决什么？','选择一份素材','切换条件，看建议怎么变','哪些证据已经齐备？','用一周数据估算节时'][step]
+let body='<h2>'+h+'</h2>'
+if(step<3)body+='<div class="options">'+scenarios[step].map(([a,b],i)=>'<button class="'+(i===choice[step]?'on':'')+'" onclick="pick('+i+')"><b>'+a+'</b><small>'+b+'</small></button>').join('')+'</div>'
+if(step===3)body+=gates.map((g,i)=>'<label><input type="checkbox" '+(checks[i]?'checked':'')+' onchange="checks['+i+']=this.checked;result()">'+g+'</label>').join('')
+if(step===4)body+=['原人工分钟 / 件','本周同类问题件数','本周人工处理总分钟','本周审核分钟'].map((g,i)=>'<label>'+g+'<input type="number" min="0" value="'+metrics[i]+'" oninput="metrics['+i+']=this.value;result()"></label>').join('')
+$('section').innerHTML=body;result()
+}
+function result(){
+let text=''
+if(step<3){const [a,b,c,d,e]=scenarios[step][choice[step]];text='<small>'+['试点交付','运营整理建议','AI 顾问回答示例'][step]+'</small><h2>'+c+'</h2><blockquote>'+d+'</blockquote><hr><strong>'+e+'</strong>'}
+if(step===3){const i=checks.indexOf(false);text='<small>模拟核对进度</small><div class="num">'+checks.filter(Boolean).length+' / 5</div><h2 class="'+(i<0?'':'warn')+'">'+(i<0?'可提交人工发布评审':'暂缓开放')+'</h2><p>'+(i<0?'核实版本清单、责任人和回退版本。这里只演示流程，不会发布。':'下一项需确认　'+gates[i])+'</p><hr>任何一项失效都应重新评估。上游能检索到资料，仍需核对公开引用资格。'}
+if(step===4){const [a,b,c,d]=metrics.map(Number),ok=metrics.every(x=>x!==''&&Number.isFinite(+x)&&+x>=0)&&Number.isInteger(b)&&b>0,net=a*b-c-d;text='<small>算例 · 专家本周净节省时间</small><div class="num">'+(ok?Number(net.toFixed(1))+' 分钟':'待补有效数据')+'</div><p>'+(ok?a+' × '+b+' − '+c+' − '+d:'请填写非负数，件数为正整数。')+'</p><hr>'+(ok&&net>0?'请专家核对回答质量，并向学员确认能否复述下一步。':'先核对接手和审核耗时，再决定是否调整场景。')+'<p>搭建成本单列。节时数据不代表已通过发布验收。</p>'}
+$('aside').innerHTML=text}
+function pick(i){choice[step]=i;render()}
+function go(i){step=i;render();$('nav .on').scrollIntoView({block:'nearest',inline:'nearest'})}
+$('#next').onclick=()=>go((step+1)%5);render()
+</script></html>

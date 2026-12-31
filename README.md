@@ -1,5 +1,7 @@
 # 问知·Askwise
 
+**当前产品方向**　每个顾问都是独立的 AI 应用，问知统一管理并提供公共基础能力。设计、开发和验收遵循[顾问独立运行产品规范](../workspace/askwise/docs/product/askwise.md)。参见[版本路线图](问知版本路线图.md)。
+
 - [V1.1 产品设计方案](iterations/v1.1/README.md) · AI 咨询体验与产品基础能力打磨
 - [产品及技术文档](产品与技术文档.md)
 - [Askwise 工程](../workspace/askwise/README.md) 基于 DevPlatform v1.0.0，包含运营后台、业务后端、公共包、部署配置、脚本和测试。[微信小程序](../workspace/askwise/apps/app/askwise-app/) 使用 uni-app Vue 3。
